@@ -1,0 +1,33 @@
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local runtime logs, reports & temporary outputs
+*.log
+*.tmp
+*.bak
+btc_allocation_report.txt
+
+# Packaged release archives
+*.zip
+*.tar.gz
+
+# Build artifacts
+build/
+dist/
+*.spec
+
+# Secrets & environment files
+.env
+*.key
+credentials.json
+
+# OS / Editor metadata & local virtual environments
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.venv/
+env/
+.pytest_cache/

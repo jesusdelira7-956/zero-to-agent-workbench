@@ -1,0 +1,6 @@
+# Zero-to-Agent Workbench v2.0.0 runs on 100% Python 3.10+ Standard Library
+# (http.server, json, ast, urllib, dataclasses, pathlib, subprocess, ctypes).
+# Pre-built icon assets (assets/workbench.ico & assets/workbench.png) are included!
+#
+# Optional: install Pillow only if you plan to regenerate custom icons from source images:
+# Pillow>=10.0.0
