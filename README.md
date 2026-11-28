@@ -75,6 +75,7 @@ python layer3_orchestrator_blueprint.py   # 3-Pillar Planner -> Coder -> Critic 
 6. **Layer 6 — Test Yourself! (AI Coach):** Multiple-choice and plain-words scenario testing across all 8 layers with keyword feedback and **8/8 Mastery Badges**.
 7. **Layer 7 — 5-Min SOPs:** Quick-start recipes and the *"Stop Watching Tutorials"* Just-in-Time Playbook.
 8. **Layer 8 — Sandbox & Security:** VRAM headroom rules, key hygiene, and an interactive **Prompt Injection & `<untrusted_input>` Isolation Tester**.
+9. **Tab 9 — External Sites:** Curated directory of official external academies (`Claude Academy`, `Google Skills`) backed by `external_resources.json` — add or manage your own links right from the UI.
 
 ---
 

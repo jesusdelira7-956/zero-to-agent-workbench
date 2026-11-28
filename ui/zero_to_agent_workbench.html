@@ -950,6 +950,7 @@
       <button type="button" role="tab" id="tab-6" aria-selected="false" class="tab-btn" onclick="selectTab(6)">6. Test Yourself! (Coach)<span class="tab-badge" id="badge-l6"></span></button>
       <button type="button" role="tab" id="tab-7" aria-selected="false" class="tab-btn" onclick="selectTab(7)">7. 5-Min SOPs<span class="tab-badge" id="badge-l7"></span></button>
       <button type="button" role="tab" id="tab-8" aria-selected="false" class="tab-btn" onclick="selectTab(8)">8. Sandbox &amp; Security<span class="tab-badge" id="badge-l8"></span></button>
+      <button type="button" role="tab" id="tab-9" aria-selected="false" class="tab-btn" onclick="selectTab(9)">9. External Sites<span class="tab-badge" id="badge-l9"></span></button>
     </div>
 
     <!-- =============================================================== -->
@@ -1610,6 +1611,75 @@ python projects/zero_to_agent_workbench/layer3_orchestrator_blueprint.py</code><
       </div>
     </section>
 
+    <!-- ======================================================================= -->
+    <!-- LAYER 9: EXTERNAL LEARNING SITES DIRECTORY                              -->
+    <!-- ======================================================================= -->
+    <section role="tabpanel" id="panel-9" aria-labelledby="tab-9" hidden>
+      <div class="panel-inner">
+        <div class="section-header">
+          <div class="badge-pill badge-purple">External Resource Hub</div>
+          <h2 class="section-title">Curated External AI &amp; Agent Academies</h2>
+          <p class="section-subtitle">Official interactive courses and documentation hubs to continue learning outside this workbench. Add your own favorite links below or edit <code>external_resources.json</code> anytime.</p>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px;">
+          <div id="resource-filters" style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn btn-secondary active" onclick="filterResources('all', this)">All Sites</button>
+            <button type="button" class="btn btn-secondary" onclick="filterResources('Anthropic', this)">Anthropic</button>
+            <button type="button" class="btn btn-secondary" onclick="filterResources('Google', this)">Google</button>
+            <button type="button" class="btn btn-secondary" onclick="filterResources('Custom', this)">Custom Added</button>
+          </div>
+          <span id="resources-count-pill" class="badge-pill badge-blue" style="margin-bottom:0;">2 Sites Loaded</span>
+        </div>
+
+        <div id="external-resources-grid" class="grid-2"></div>
+
+        <details class="card" style="margin-bottom:20px;">
+          <summary style="cursor:pointer; font-weight:700; font-size:15px; color:#93c5fd;">+ Add a New External Learning Site</summary>
+          <p class="card-desc" style="margin-top:10px;">Saved directly to <code>projects/zero_to_agent_workbench/external_resources.json</code> via <code>POST /api/resources</code> (only <code>http://</code> and <code>https://</code> links accepted).</p>
+          <form onsubmit="submitExternalResource(event)" style="display:grid; gap:12px; margin-top:12px;">
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div>
+                <label for="res-title" style="display:block; font-size:12.5px; color:var(--text-muted); margin-bottom:4px;">Site / Course Title *</label>
+                <input id="res-title" type="text" required placeholder="e.g. DeepLearning.AI AI Agents Course" style="width:100%; background:rgba(15,23,42,0.85); color:var(--text); border:1px solid var(--card-border); border-radius:9px; padding:9px 12px; font-family:inherit; font-size:13.5px;">
+              </div>
+              <div>
+                <label for="res-url" style="display:block; font-size:12.5px; color:var(--text-muted); margin-bottom:4px;">URL (https://...) *</label>
+                <input id="res-url" type="url" required placeholder="https://..." style="width:100%; background:rgba(15,23,42,0.85); color:var(--text); border:1px solid var(--card-border); border-radius:9px; padding:9px 12px; font-family:inherit; font-size:13.5px;">
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:0; gap:12px;">
+              <div>
+                <label for="res-provider" style="display:block; font-size:12.5px; color:var(--text-muted); margin-bottom:4px;">Provider / Category</label>
+                <input id="res-provider" type="text" placeholder="Anthropic, Google, OpenAI, Custom..." value="Custom" style="width:100%; background:rgba(15,23,42,0.85); color:var(--text); border:1px solid var(--card-border); border-radius:9px; padding:9px 12px; font-family:inherit; font-size:13.5px;">
+              </div>
+              <div>
+                <label for="res-level" style="display:block; font-size:12.5px; color:var(--text-muted); margin-bottom:4px;">Skill Level</label>
+                <input id="res-level" type="text" placeholder="Beginner, Intermediate, Developer" value="All Levels" style="width:100%; background:rgba(15,23,42,0.85); color:var(--text); border:1px solid var(--card-border); border-radius:9px; padding:9px 12px; font-family:inherit; font-size:13.5px;">
+              </div>
+            </div>
+            <div>
+              <label for="res-tags" style="display:block; font-size:12.5px; color:var(--text-muted); margin-bottom:4px;">Tags (comma-separated)</label>
+              <input id="res-tags" type="text" placeholder="Agents, MCP, Prompting, Labs" style="width:100%; background:rgba(15,23,42,0.85); color:var(--text); border:1px solid var(--card-border); border-radius:9px; padding:9px 12px; font-family:inherit; font-size:13.5px;">
+            </div>
+            <div>
+              <label for="res-desc" style="display:block; font-size:12.5px; color:var(--text-muted); margin-bottom:4px;">Short Summary</label>
+              <input id="res-desc" type="text" placeholder="What will a beginner learn here?" style="width:100%; background:rgba(15,23,42,0.85); color:var(--text); border:1px solid var(--card-border); border-radius:9px; padding:9px 12px; font-family:inherit; font-size:13.5px;">
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+              <button type="submit" class="btn">Save Site to Catalog</button>
+              <span id="res-form-status" style="font-size:13px; color:var(--text-muted);"></span>
+            </div>
+          </form>
+        </details>
+
+        <div class="layer-actions">
+          <button type="button" class="btn btn-secondary" onclick="selectTab(1)">Back to Layer 1</button>
+          <button type="button" class="btn btn-secondary" onclick="selectTab(7)">Review 5-Min SOPs</button>
+        </div>
+      </div>
+    </section>
+
     <footer class="footer">
       <div>Zero-to-Agent Workbench v2.0 &bull; Built by <strong style="color:#7dd3fc;">JesseInTheLab</strong></div>
       <div>
@@ -1699,7 +1769,7 @@ python projects/zero_to_agent_workbench/layer3_orchestrator_blueprint.py</code><
     // =========================================================================
     // STATE & STORAGE
     // =========================================================================
-    const TAB_COUNT = 8;
+    const TAB_COUNT = 9;
     let activeTab = 1;
     let simStep = 0;
     let activeCodeTab = 1;
@@ -2654,6 +2724,265 @@ python projects/zero_to_agent_workbench/layer3_orchestrator_blueprint.py</code><
       }
     }
 
+    // =========================================================================
+    // LAYER 9: EXTERNAL LEARNING SITES DIRECTORY
+    // =========================================================================
+    const FALLBACK_RESOURCES = [
+      {
+        id: "claude-academy",
+        title: "Claude Academy (Anthropic)",
+        url: "https://academy.claude.com/",
+        provider: "Anthropic",
+        level: "Beginner to Developer",
+        tags: ["AI Fluency", "Claude Code", "MCP", "Agent Skills"],
+        description: "Anthropic's official interactive training hub covering Claude 101, Building with the Claude API, Claude Code workflows, Model Context Protocol (MCP), and Agent Skills."
+      },
+      {
+        id: "google-skills-536",
+        title: "Introduction to Generative AI (Google Skills)",
+        url: "https://www.skills.google/course_templates/536",
+        provider: "Google",
+        level: "Beginner",
+        tags: ["GenAI Foundations", "Microlearning", "LLM Basics", "Google Cloud"],
+        description: "Google's foundational microlearning course explaining how Large Language Models work, how generative AI differs from traditional ML, and core Google AI tools."
+      }
+    ];
+    let externalResources = [...FALLBACK_RESOURCES];
+    let activeResourceFilter = "all";
+
+    function safeExternalUrl(raw) {
+      try {
+        const parsed = new URL(String(raw || "").trim());
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          return parsed.href;
+        }
+      } catch (e) {
+        return null;
+      }
+      return null;
+    }
+
+    function filterResources(provider, btnEl) {
+      activeResourceFilter = provider;
+      const buttons = document.querySelectorAll("#resource-filters .btn");
+      buttons.forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderExternalResources();
+    }
+
+    function renderExternalResources() {
+      const grid = document.getElementById("external-resources-grid");
+      const countPill = document.getElementById("resources-count-pill");
+      if (!grid) return;
+      grid.textContent = "";
+
+      const items = externalResources.filter((r) => {
+        if (activeResourceFilter === "all") return true;
+        if (activeResourceFilter === "Custom") {
+          return Boolean(r.custom) || (String(r.provider || "").toLowerCase() === "custom");
+        }
+        return String(r.provider || "").toLowerCase() === activeResourceFilter.toLowerCase();
+      });
+
+      if (countPill) {
+        countPill.textContent = items.length + (items.length === 1 ? " Site Shown" : " Sites Shown");
+      }
+
+      if (items.length === 0) {
+        const emptyCard = document.createElement("div");
+        emptyCard.className = "card";
+        const msg = document.createElement("p");
+        msg.className = "card-desc";
+        msg.style.marginBottom = "0";
+        msg.textContent = "No learning sites match this filter yet. Click '+ Add a New External Learning Site' below to add one.";
+        emptyCard.appendChild(msg);
+        grid.appendChild(emptyCard);
+        return;
+      }
+
+      for (const item of items) {
+        const safeHref = safeExternalUrl(item.url);
+        if (!safeHref) continue;
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.style.marginBottom = "0";
+        card.style.display = "flex";
+        card.style.flexDirection = "column";
+        card.style.justifyContent = "space-between";
+        card.style.gap = "12px";
+
+        const top = document.createElement("div");
+
+        const badgesRow = document.createElement("div");
+        badgesRow.style.display = "flex";
+        badgesRow.style.flexWrap = "wrap";
+        badgesRow.style.gap = "8px";
+        badgesRow.style.marginBottom = "10px";
+
+        const providerBadge = document.createElement("span");
+        const provLower = String(item.provider || "Custom").toLowerCase();
+        providerBadge.className = "badge-pill " + (provLower === "anthropic" ? "badge-amber" : (provLower === "google" ? "badge-blue" : "badge-emerald"));
+        providerBadge.style.marginBottom = "0";
+        providerBadge.textContent = item.provider || "Custom";
+        badgesRow.appendChild(providerBadge);
+
+        if (item.level) {
+          const levelBadge = document.createElement("span");
+          levelBadge.className = "badge-pill badge-purple";
+          levelBadge.style.marginBottom = "0";
+          levelBadge.textContent = item.level;
+          badgesRow.appendChild(levelBadge);
+        }
+        top.appendChild(badgesRow);
+
+        const titleEl = document.createElement("h3");
+        titleEl.className = "card-title";
+        titleEl.textContent = item.title || safeHref;
+        top.appendChild(titleEl);
+
+        const descEl = document.createElement("p");
+        descEl.className = "card-desc";
+        descEl.textContent = item.description || "";
+        top.appendChild(descEl);
+
+        if (Array.isArray(item.tags) && item.tags.length > 0) {
+          const tagsWrap = document.createElement("div");
+          tagsWrap.style.display = "flex";
+          tagsWrap.style.flexWrap = "wrap";
+          tagsWrap.style.gap = "6px";
+          for (const tag of item.tags) {
+            const tagPill = document.createElement("span");
+            tagPill.className = "pill-ok";
+            tagPill.textContent = tag;
+            tagsWrap.appendChild(tagPill);
+          }
+          top.appendChild(tagsWrap);
+        }
+
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.alignItems = "center";
+        actions.style.justifyContent = "space-between";
+        actions.style.gap = "10px";
+        actions.style.paddingTop = "6px";
+        actions.style.borderTop = "1px solid rgba(255,255,255,0.08)";
+
+        const openLink = document.createElement("a");
+        openLink.className = "btn";
+        openLink.href = safeHref;
+        openLink.target = "_blank";
+        openLink.rel = "noopener noreferrer";
+        openLink.style.textDecoration = "none";
+        openLink.textContent = "Open Site ↗";
+        actions.appendChild(openLink);
+
+        const hostSpan = document.createElement("span");
+        hostSpan.style.fontSize = "12px";
+        hostSpan.style.color = "var(--text-muted)";
+        hostSpan.style.overflow = "hidden";
+        hostSpan.style.textOverflow = "ellipsis";
+        hostSpan.textContent = new URL(safeHref).hostname;
+        actions.appendChild(hostSpan);
+
+        if (item.custom && item.id) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-secondary";
+          delBtn.style.padding = "6px 10px";
+          delBtn.style.fontSize = "12px";
+          delBtn.textContent = "Remove";
+          delBtn.onclick = () => deleteExternalResource(item.id);
+          actions.appendChild(delBtn);
+        }
+
+        card.appendChild(top);
+        card.appendChild(actions);
+        grid.appendChild(card);
+      }
+    }
+
+    async function fetchExternalResources() {
+      try {
+        const resp = await fetch("/api/resources");
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const data = await resp.json();
+        if (Array.isArray(data.resources) && data.resources.length > 0) {
+          externalResources = data.resources;
+        }
+      } catch (e) {
+        // Keep FALLBACK_RESOURCES when opened offline without local backend
+      }
+      renderExternalResources();
+    }
+
+    async function submitExternalResource(event) {
+      event.preventDefault();
+      const statusEl = document.getElementById("res-form-status");
+      const titleEl = document.getElementById("res-title");
+      const urlEl = document.getElementById("res-url");
+      const provEl = document.getElementById("res-provider");
+      const levelEl = document.getElementById("res-level");
+      const tagsEl = document.getElementById("res-tags");
+      const descEl = document.getElementById("res-desc");
+
+      const validUrl = safeExternalUrl(urlEl.value);
+      if (!validUrl) {
+        statusEl.style.color = "#f87171";
+        statusEl.textContent = "Please enter a valid http:// or https:// URL.";
+        return;
+      }
+
+      statusEl.style.color = "#93c5fd";
+      statusEl.textContent = "Saving to catalog...";
+      try {
+        const resp = await fetch("/api/resources", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: titleEl.value.trim(),
+            url: validUrl,
+            provider: provEl.value.trim() || "Custom",
+            level: levelEl.value.trim() || "All Levels",
+            tags: tagsEl.value.trim(),
+            description: descEl.value.trim()
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || "Save failed");
+        if (Array.isArray(data.resources)) {
+          externalResources = data.resources;
+        }
+        renderExternalResources();
+        titleEl.value = "";
+        urlEl.value = "";
+        tagsEl.value = "";
+        descEl.value = "";
+        statusEl.style.color = "#34d399";
+        statusEl.textContent = "Saved! Added to External Sites.";
+      } catch (err) {
+        statusEl.style.color = "#f87171";
+        statusEl.textContent = "Error: " + err.message;
+      }
+    }
+
+    async function deleteExternalResource(resourceId) {
+      try {
+        const resp = await fetch("/api/resources/delete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: resourceId })
+        });
+        const data = await resp.json();
+        if (resp.ok && Array.isArray(data.resources)) {
+          externalResources = data.resources;
+          renderExternalResources();
+        }
+      } catch (err) {
+        // Non-blocking
+      }
+    }
+
     // Boot
     window.addEventListener("DOMContentLoaded", () => {
       initFloatingToggletips();
@@ -2663,6 +2992,7 @@ python projects/zero_to_agent_workbench/layer3_orchestrator_blueprint.py</code><
       refreshModels();
       fetchCodeLayers();
       fetchDebugCases();
+      fetchExternalResources();
     });
   </script>
 </body>

@@ -5,6 +5,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -260,6 +261,59 @@ class TestZeroToAgentWorkbench(unittest.TestCase):
             with urllib.request.urlopen(req_gr, timeout=3) as r:
                 gr_out = json.loads(r.read().decode("utf-8"))
                 self.assertTrue(gr_out["passed"])
+
+            # Verify Tab 9 UI & External Sites API
+            with urllib.request.urlopen(f"{base}/", timeout=3) as r:
+                html_text = r.read().decode("utf-8")
+                self.assertIn('id="panel-9"', html_text)
+                self.assertIn("https://academy.claude.com/", html_text)
+
+            with urllib.request.urlopen(f"{base}/api/resources", timeout=3) as r:
+                res_out = json.loads(r.read().decode("utf-8"))
+                ids = {item["id"] for item in res_out["resources"]}
+                self.assertIn("claude-academy", ids)
+                self.assertIn("google-skills-536", ids)
+
+            req_bad_url = urllib.request.Request(
+                f"{base}/api/resources",
+                data=json.dumps({"title": "Bad", "url": "javascript:alert(1)"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with self.assertRaises(urllib.error.HTTPError) as bad_ctx:
+                urllib.request.urlopen(req_bad_url, timeout=3)
+            self.assertEqual(bad_ctx.exception.code, 400)
+
+            added_id = None
+            try:
+                req_add = urllib.request.Request(
+                    f"{base}/api/resources",
+                    data=json.dumps({
+                        "title": "Temp Test Academy",
+                        "url": "https://example.com/learn",
+                        "provider": "Custom",
+                        "level": "Beginner",
+                        "tags": "Test, Agents",
+                        "description": "Temporary test entry",
+                    }).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req_add, timeout=3) as r:
+                    self.assertEqual(r.status, 201)
+                    add_out = json.loads(r.read().decode("utf-8"))
+                    added_id = add_out["resource"]["id"]
+                    self.assertEqual(add_out["resource"]["url"], "https://example.com/learn")
+            finally:
+                if added_id:
+                    req_del = urllib.request.Request(
+                        f"{base}/api/resources/delete",
+                        data=json.dumps({"id": added_id}).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req_del, timeout=3) as r:
+                        self.assertEqual(r.status, 200)
         finally:
             server.shutdown()
             server.server_close()

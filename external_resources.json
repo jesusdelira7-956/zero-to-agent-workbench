@@ -1,0 +1,29 @@
+[
+  {
+    "id": "claude-academy",
+    "title": "Claude Academy",
+    "url": "https://academy.claude.com/",
+    "provider": "Anthropic",
+    "level": "Beginner to Developer",
+    "tags": [
+      "Claude 101",
+      "Claude Code",
+      "MCP",
+      "Agent Skills"
+    ],
+    "description": "Anthropic's official free learning platform with structured paths for everyday AI fluency, prompt engineering, Claude Code, and building with the Claude API & MCP."
+  },
+  {
+    "id": "google-skills-536",
+    "title": "Introduction to Generative AI",
+    "url": "https://www.skills.google/course_templates/536",
+    "provider": "Google",
+    "level": "Beginner",
+    "tags": [
+      "Generative AI",
+      "ML Foundations",
+      "Google AI"
+    ],
+    "description": "Google Skills introductory microlearning course explaining what Generative AI is, how it differs from traditional machine learning, and Google's AI developer tools."
+  }
+]

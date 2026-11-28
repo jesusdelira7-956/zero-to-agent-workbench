@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import http.server
 import json
+import re
 import sys
 import threading
 import webbrowser
@@ -20,6 +21,29 @@ import model_gateway  # noqa: E402
 WORKSPACE_ROOT = brand.WORKSPACE_ROOT
 STANDALONE_HTML = PROJECT_DIR / "ui" / "zero_to_agent_workbench.html"
 WORKSPACE_HTML = WORKSPACE_ROOT / "dashboard" / "zero_to_agent_workbench.html"
+RESOURCES_FILE = PROJECT_DIR / "external_resources.json"
+_RESOURCES_LOCK = threading.Lock()
+
+
+def _validate_http_url(raw_url: str) -> str:
+    cleaned = raw_url.strip()
+    parsed = urlparse(cleaned)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        raise ValueError("URL must start with http:// or https:// and include a valid host.")
+    return cleaned
+
+
+def _load_resources() -> list[Dict[str, Any]]:
+    with _RESOURCES_LOCK:
+        if not RESOURCES_FILE.is_file():
+            return []
+        raw = json.loads(RESOURCES_FILE.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, list) else []
+
+
+def _save_resources(resources: list[Dict[str, Any]]) -> None:
+    with _RESOURCES_LOCK:
+        RESOURCES_FILE.write_text(json.dumps(resources, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def _resolve_dashboard_html() -> Path:
@@ -154,6 +178,10 @@ class WorkbenchHTTPHandler(http.server.BaseHTTPRequestHandler):
                 self._send_json(200, {"cases": model_gateway.list_debug_cases()})
                 return
 
+            if path == "/api/resources":
+                self._send_json(200, {"resources": _load_resources()})
+                return
+
             self._send_json(404, {"error": f"Unknown endpoint: {path}"})
         except Exception as exc:
             self._send_json(500, {"error": str(exc)})
@@ -236,6 +264,59 @@ class WorkbenchHTTPHandler(http.server.BaseHTTPRequestHandler):
                     untrusted_text=str(data.get("untrusted_text") or ""),
                 )
                 self._send_json(200, scanned)
+                return
+
+            if path == "/api/resources":
+                title = str(data.get("title") or "").strip()
+                if not title:
+                    raise ValueError("Title is required.")
+                valid_url = _validate_http_url(str(data.get("url") or ""))
+                provider = str(data.get("provider") or "Custom").strip() or "Custom"
+                level = str(data.get("level") or "All Levels").strip() or "All Levels"
+                description = str(data.get("description") or "").strip()
+                raw_tags = data.get("tags") or []
+                if isinstance(raw_tags, str):
+                    tags = [t.strip() for t in raw_tags.split(",") if t.strip()]
+                elif isinstance(raw_tags, list):
+                    tags = [str(t).strip() for t in raw_tags if str(t).strip()]
+                else:
+                    tags = []
+
+                slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or "site"
+                resources = _load_resources()
+                existing_ids = {str(r.get("id", "")) for r in resources}
+                candidate_id = slug
+                suffix = 2
+                while candidate_id in existing_ids:
+                    candidate_id = f"{slug}-{suffix}"
+                    suffix += 1
+
+                entry: Dict[str, Any] = {
+                    "id": candidate_id,
+                    "title": title,
+                    "url": valid_url,
+                    "provider": provider,
+                    "level": level,
+                    "tags": tags[:6],
+                    "description": description or f"External learning resource on {provider}.",
+                    "custom": True,
+                }
+                resources.append(entry)
+                _save_resources(resources)
+                self._send_json(201, {"status": "ok", "resource": entry, "resources": resources})
+                return
+
+            if path == "/api/resources/delete":
+                target_id = str(data.get("id") or "").strip()
+                if not target_id:
+                    raise ValueError("Resource id is required.")
+                resources = _load_resources()
+                filtered = [r for r in resources if str(r.get("id", "")) != target_id]
+                if len(filtered) == len(resources):
+                    self._send_json(404, {"error": f"Resource not found: {target_id}"})
+                    return
+                _save_resources(filtered)
+                self._send_json(200, {"status": "ok", "deleted_id": target_id, "resources": filtered})
                 return
 
             self._send_json(404, {"error": f"Unknown API endpoint: {path}"})
