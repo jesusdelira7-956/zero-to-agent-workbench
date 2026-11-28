@@ -273,6 +273,8 @@ class TestZeroToAgentWorkbench(unittest.TestCase):
                 ids = {item["id"] for item in res_out["resources"]}
                 self.assertIn("claude-academy", ids)
                 self.assertIn("google-skills-536", ids)
+                self.assertIn("coursiv-blog", ids)
+                self.assertIn("robauto-learn", ids)
 
             req_bad_url = urllib.request.Request(
                 f"{base}/api/resources",

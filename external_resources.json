@@ -25,5 +25,33 @@
       "Google AI"
     ],
     "description": "Google Skills introductory microlearning course explaining what Generative AI is, how it differs from traditional machine learning, and Google's AI developer tools."
+  },
+  {
+    "id": "coursiv-blog",
+    "title": "Coursiv AI Learning Blog & Guides",
+    "url": "https://coursiv.io/blog",
+    "provider": "Coursiv",
+    "level": "Beginner",
+    "tags": [
+      "AI Roadmaps",
+      "Tool Comparisons",
+      "Prompting",
+      "Productivity"
+    ],
+    "description": "Beginner-friendly AI learning roadmaps, tool comparisons, prompt templates, and practical workflow guides without heavy coding prerequisites."
+  },
+  {
+    "id": "robauto-learn",
+    "title": "Robauto.ai Learning Hub",
+    "url": "https://robauto.ai/learn",
+    "provider": "Robauto",
+    "level": "Beginner to Builder",
+    "tags": [
+      "MCP",
+      "Agentic Workflows",
+      "A2A Commerce",
+      "AI Search"
+    ],
+    "description": "Micro-courses and insights focused on the agent economy, Model Context Protocol (MCP), AI search readiness, and agent-to-agent workflows."
   }
 ]

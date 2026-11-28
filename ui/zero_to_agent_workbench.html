@@ -1627,9 +1627,11 @@ python projects/zero_to_agent_workbench/layer3_orchestrator_blueprint.py</code><
             <button type="button" class="btn btn-secondary active" onclick="filterResources('all', this)">All Sites</button>
             <button type="button" class="btn btn-secondary" onclick="filterResources('Anthropic', this)">Anthropic</button>
             <button type="button" class="btn btn-secondary" onclick="filterResources('Google', this)">Google</button>
+            <button type="button" class="btn btn-secondary" onclick="filterResources('Coursiv', this)">Coursiv</button>
+            <button type="button" class="btn btn-secondary" onclick="filterResources('Robauto', this)">Robauto</button>
             <button type="button" class="btn btn-secondary" onclick="filterResources('Custom', this)">Custom Added</button>
           </div>
-          <span id="resources-count-pill" class="badge-pill badge-blue" style="margin-bottom:0;">2 Sites Loaded</span>
+          <span id="resources-count-pill" class="badge-pill badge-blue" style="margin-bottom:0;">4 Sites Loaded</span>
         </div>
 
         <div id="external-resources-grid" class="grid-2"></div>
@@ -2745,6 +2747,24 @@ python projects/zero_to_agent_workbench/layer3_orchestrator_blueprint.py</code><
         level: "Beginner",
         tags: ["GenAI Foundations", "Microlearning", "LLM Basics", "Google Cloud"],
         description: "Google's foundational microlearning course explaining how Large Language Models work, how generative AI differs from traditional ML, and core Google AI tools."
+      },
+      {
+        id: "coursiv-blog",
+        title: "Coursiv AI Learning Blog & Guides",
+        url: "https://coursiv.io/blog",
+        provider: "Coursiv",
+        level: "Beginner",
+        tags: ["AI Roadmaps", "Tool Comparisons", "Prompting", "Productivity"],
+        description: "Beginner-friendly AI learning roadmaps, tool comparisons, prompt templates, and practical workflow guides without heavy coding prerequisites."
+      },
+      {
+        id: "robauto-learn",
+        title: "Robauto.ai Learning Hub",
+        url: "https://robauto.ai/learn",
+        provider: "Robauto",
+        level: "Beginner to Builder",
+        tags: ["MCP", "Agentic Workflows", "A2A Commerce", "AI Search"],
+        description: "Micro-courses and insights focused on the agent economy, Model Context Protocol (MCP), AI search readiness, and agent-to-agent workflows."
       }
     ];
     let externalResources = [...FALLBACK_RESOURCES];
